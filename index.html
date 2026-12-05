@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html class="loading" lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>karin — портфолио</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: дерзкое портфолио веб-дизайнера
+   IDEA: колода проектов-экранов, наклонённых к зрителю; при скролле каждая карточка садится в галерею своего проекта
+   PICTURE: пять карточек-трапеций из Figma → страницы проектов (макет «Wireframe - 10»)
+   COLOUR and TYPE: белый фон, чёрный и серый #7d7d7d, Montserrat 500/600/700
+   LAYOUT: шапка; стопка на первом экране; ниже проекты: слева навигация, справа заголовок, теги, описание, галерея */
+:root{color-scheme:light;--bg:#fff;--ink:#000;--mute:#7d7d7d;--ease:cubic-bezier(.22,1,.36,1);--padL:21.57vw;--navL:7.57vw}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+html{scrollbar-gutter:stable}
+body{font:600 16px/1.04 Montserrat,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.ld{position:fixed;inset:0;z-index:999;background:#fff;color:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .7s var(--ease),transform .9s var(--ease),visibility 0s .9s}
+.ld .gl{font-size:clamp(44px,6vw,96px);letter-spacing:-.02em}
+.ld p{margin:0;font-size:14px;font-weight:500;color:var(--mute);letter-spacing:.01em}
+.ld p i{font-style:normal;animation:ldd 1.2s infinite both}
+.ld p i:nth-child(2){animation-delay:.2s}.ld p i:nth-child(3){animation-delay:.4s}
+@keyframes ldd{0%,20%{opacity:0}40%,80%{opacity:1}100%{opacity:0}}
+.ld-pc{display:inline-block;min-width:3.2em;margin-left:.4em;font-variant-numeric:tabular-nums}
+.ld.pl{opacity:0;transform:none;z-index:998}
+.ld.pl.on{opacity:1}
+.ld.pl.dark{background:#000;color:#fff}
+.ld.pl.on.out{opacity:0}
+.ld.pl .gl{font-size:clamp(34px,4.4vw,72px)}
+.ld.out{opacity:0;transform:translateY(-3vh);visibility:hidden;pointer-events:none}
+html.loading{overflow:hidden}
+</style>
+<style>
+.mstub{display:none}
+@media (max-width:760px){
+  .mstub{position:fixed;inset:0;z-index:1000;background:#fff;color:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}
+  .mstub .gl{font:700 clamp(56px,19vw,96px)/1 Montserrat,sans-serif;letter-spacing:-.02em}
+  .mstub p{margin:0;font:500 14px/1.4 Montserrat,sans-serif;color:#9a9a9a}
+  html,body{overflow:hidden!important}
+}
+</style>
+<div class="mstub" id="mstub" aria-live="polite"><span class="gl" data-text="karin" aria-label="karin"></span><p>откройте сайт на компьютере</p></div>
+<div class="ld" id="ld" aria-live="polite"><span class="gl" data-text="karin" aria-label="karin"></span><p>идёт загрузка<i>.</i><i>.</i><i>.</i> <span class="ld-pc">0%</span></p></div>
+
+<style>
+.hdr{position:fixed;inset:0 0 auto;z-index:50;height:96px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 clamp(16px,2.05vw,30px);pointer-events:none;transition:color .5s var(--ease),background .4s,height .4s var(--ease)}
+.hdr>*{pointer-events:auto}
+.hdr.solid{height:62px;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.hdr.inv{color:#fff;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
+.about{justify-self:start;font-size:20px;padding:8px 0}
+.logo{justify-self:center;font-size:clamp(28px,2.58vw,37px);letter-spacing:-.01em;white-space:nowrap;display:inline-flex}
+.gl{display:inline-flex;white-space:pre;position:relative}
+.gl span{display:inline-block;min-width:.28em;text-align:center}
+.gl span[style*=width]{overflow:hidden;white-space:pre}
+/* мягкий чёрно-белый глитч: небольшой плавный сдвиг и лёгкое ч/б двоение, буквы проявляются по очереди */
+.gl span{transition:opacity .25s ease,filter .25s ease}
+.gl span.scr{opacity:.45;filter:blur(.6px)}
+.gl.glitch{animation:jit .9s cubic-bezier(.25,.8,.3,1) 1}
+@keyframes jit{
+  0%{transform:translateX(0);text-shadow:none}
+  15%{transform:translateX(1.5px);text-shadow:-2px 0 rgba(0,0,0,.25),2px 0 rgba(255,255,255,.6)}
+  35%{transform:translateX(-1px);text-shadow:1.5px 0 rgba(0,0,0,.18),-1.5px 0 rgba(255,255,255,.5)}
+  60%{transform:translateX(.5px);text-shadow:-1px 0 rgba(0,0,0,.12)}
+  100%{transform:none;text-shadow:none}}
+.cta{justify-self:end;font-size:20px;color:#fff;background:#000;height:40px;padding:0 40px;border-radius:39px;display:inline-flex;align-items:center;white-space:nowrap;transition:transform .35s var(--ease),background .35s,color .35s}
+.cta:hover{transform:translateY(-2px) scale(1.03)}
+/* у всех кнопок — тот же эффект, что у «написать»: лёгкий подъём + глитч текста */
+.pp-cta:hover,.totop:hover,.close.on:hover,.ct-l a:hover{transform:translateY(-2px) scale(1.03)}
+.hdr.inv .cta{background:#fff;color:#000}
+.about,.cta{opacity:0;filter:blur(6px);animation:fadeIn .8s var(--ease) forwards}
+.about{animation-delay:.15s}.cta{animation-delay:.3s}
+@keyframes fadeIn{to{opacity:1;filter:none}}
+a:focus-visible,button:focus-visible,.card:focus-visible .face{outline:3px solid #00b3ff;outline-offset:3px}
+@media(max-width:700px){
+  .hdr{height:72px}.hdr.solid{height:54px}
+  .about{font-size:15px}
+  .cta{font-size:14px;height:34px;padding:0 16px}
+}
+@media(max-width:400px){.cta{padding:0 12px;font-size:13px}.about{font-size:13px}}
+</style>
+<header class="hdr" id="hdr">
+  <a class="about" href="#cv"><span class="gl" data-text="резюме" aria-label="резюме"></span></a>
+  <a class="logo" href="#top" aria-label="karin"><span class="gl" data-text="karin"></span></a>
+  <a class="cta" href="#contact"><span class="gl" data-text="написать" aria-label="написать"></span></a>
+</header>
+
+<style>
+[hidden]{display:none!important}
+main{position:relative;overflow:clip}
+.totop-w{position:relative;z-index:6;display:flex;justify-content:center;padding:clamp(48px,6vw,96px) 0 clamp(40px,5vw,72px)}
+.totop{display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 10px 0 28px;border-radius:39px;border:1px solid #000;background:transparent;color:#000;font:600 18px/1 Montserrat,sans-serif;cursor:pointer;transition:background .35s var(--ease),color .35s var(--ease),transform .35s var(--ease)}
+
+.totop .arw{transition:transform .45s var(--ease)}.totop:hover .arw{transform:translateY(-3px)}
+@keyframes tup{0%{transform:none}45%{transform:translateY(-6px);opacity:0}46%{transform:translateY(6px)}100%{transform:none;opacity:1}}
+.hero{height:100vh;height:100svh}
+.layer{position:absolute;left:0;top:0;width:100%;height:0;z-index:5}
+.card{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;cursor:pointer;outline:none}
+.enter{transform:translateY(110vh);animation:rise 1.25s var(--ease) forwards}
+@keyframes rise{to{transform:none}}
+.lift{transition:transform .7s var(--ease);transform:translateY(calc(var(--up,0px) * -1))}
+.face{position:relative;width:100%;overflow:hidden;background:#111}
+.face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+</style>
+
+<style>
+/* ---------- проекты: Figma «Wireframe - 10», кадр 1440. Экран закреплён, проекты сменяют друг друга на месте ---------- */
+.projects{position:relative}
+.stage{position:sticky;top:0;height:100vh;height:100svh;display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:clamp(32px,3.6vw,56px);padding-top:96px;overflow:hidden}
+.pnav{padding-left:clamp(16px,2.05vw,30px);padding-top:max(0px,calc((clamp(24px,2.6vw,38px)*1.042 - 40px)/2))}
+.pnav ul{pointer-events:none;position:relative;list-style:none;margin:0;padding:0;display:grid;gap:6px;justify-items:start;opacity:0;transform:translateY(24px);filter:blur(8px);transition:opacity 1s var(--ease),transform 1.1s var(--ease),filter 1s var(--ease)}
+.stage.in .pnav ul{opacity:1;transform:none;filter:none;pointer-events:auto}
+/* активный проект — чёрная «пилюля», как кнопка «написать мне»; она переезжает между пунктами */
+.pnav .pill{position:absolute;left:0;top:0;height:40px;width:0;border-radius:39px;background:#000;transition:transform .7s var(--ease),width .7s var(--ease);pointer-events:none}
+.pnav a{position:relative;z-index:1;display:inline-flex;align-items:center;height:40px;padding:0 18px;border-radius:39px;font:600 18px/1 Montserrat,sans-serif;color:var(--mute);white-space:nowrap;transition:color .45s}
+.pnav a:hover{color:#000}
+.pnav a.act,.pnav a.act:hover{color:#fff}
+.title{margin:0;font:700 clamp(24px,2.6vw,38px)/1.042 Montserrat,sans-serif;letter-spacing:-.01em;overflow:hidden;padding-bottom:.1em;margin-bottom:-.1em}
+.ti{display:inline-block;transform:translateY(110%);transition:transform 1.2s cubic-bezier(.16,1,.3,1)}
+.stage.in .ti{transform:none}
+.title .gl{flex-wrap:nowrap;white-space:pre}
+.head{display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px;padding-right:clamp(16px,2.05vw,30px)}
+.tags{display:flex;flex-wrap:wrap;gap:9px}
+#tags{display:none!important}
+/* описание — белая плашка в левом нижнем углу картинки */
+.plq{position:absolute;left:clamp(12px,1.6vw,24px);bottom:clamp(12px,1.6vw,24px);z-index:9999;margin:0;max-width:min(46%,520px);padding:clamp(12px,1.1vw,16px) clamp(14px,1.4vw,20px);border-radius:18px;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font:500 clamp(13px,1.05vw,16px)/1.4 Montserrat,sans-serif;color:#1a1a1a;text-wrap:pretty;pointer-events:none;opacity:0;transform:translateY(14px);filter:blur(6px);transition:opacity 1s var(--ease),transform 1.1s var(--ease),filter 1s var(--ease)}
+.plq:empty{display:none}
+.stage.in .plq{opacity:1;transform:none;filter:none}
+.tag{height:39.87px;padding:0 15px;border:1px solid #000;border-radius:39px;display:inline-flex;align-items:center;font:600 20px/1 Montserrat,sans-serif;white-space:nowrap}
+.rv{opacity:0;transform:translateY(24px);filter:blur(8px);transition:opacity 1s var(--ease),transform 1.1s var(--ease),filter 1s var(--ease)}
+.stage.in .rv{opacity:1;transform:none;filter:none}
+/* картинка занимает всю ширину колонки до правого края, но целиком помещается по высоте экрана */
+.pc{min-width:0}
+.shot{position:relative;margin-top:20px;width:min(calc(100% - clamp(16px,2.05vw,30px)),calc((100svh - 190px)*1.7778));aspect-ratio:16/9}
+.slot{position:absolute;inset:0;border-radius:30px;overflow:hidden;border:0;padding:0;background:transparent;cursor:zoom-in;clip-path:inset(100% 0 0 0 round 30px)}
+.slot.cur{clip-path:inset(0 0 0 0 round 30px)}
+.slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;backface-visibility:hidden;transform:translateZ(0)}
+.slot.s0 img{opacity:0}.slot.s0.show img{opacity:1}
+@media(max-width:900px){
+  .stage{grid-template-columns:1fr;padding:72px 16px 24px;align-content:center}
+  .pnav{display:none}
+  .tag{font-size:16px;height:34px}
+  .shot{width:min(100%,calc((100svh - 330px)*1.7778))}
+  .plq{position:absolute;top:calc(100% + 14px);bottom:auto;left:0;max-width:none;padding:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;font-size:14px;color:var(--mute);border-radius:0}
+  .slot{border-radius:20px;clip-path:inset(100% 0 0 0 round 20px)}.slot.cur{clip-path:inset(0 0 0 0 round 20px)}
+}
+</style>
+
+<main id="top">
+  <section class="hero" aria-label="Проекты karin"></section>
+  <div class="projects" id="projects">
+    <div class="stage" id="stage">
+      <nav class="pnav" id="pnav" aria-label="Проекты"><ul id="pnavList"></ul></nav>
+      <div class="pc">
+        <div class="head">
+          <h2 class="title"><span class="ti" id="ti"><span class="gl" id="ttl"></span></span></h2>
+          <div class="tags rv" id="tags"></div>
+        </div>
+        <div class="shot" id="shot"></div>
+      </div>
+    </div>
+  </div>
+  <div class="layer" id="layer"></div>
+  <div class="totop-w"><button class="totop" id="totop" type="button"><span class="gl" data-text="наверх"></span><svg class="arw" width="28" height="28" viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="25" fill="currentColor"/><path d="M25 36V15M16 23.5 25 14.5l9 9" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+</main>
+
+<style>
+.full{position:fixed;z-index:40;overflow:hidden;background:#111;cursor:zoom-out;inset:0}
+.full img{position:absolute;object-fit:cover;display:block}
+@media(max-aspect-ratio:1/1){.full{background:#0b0b0b}}
+.full::after{content:"";position:absolute;inset:0 0 auto;height:170px;background:linear-gradient(rgba(0,0,0,.5),transparent);opacity:var(--sh,0);transition:opacity .5s}
+.close{position:fixed;z-index:60;right:clamp(16px,2.05vw,30px);bottom:clamp(16px,2.05vw,30px);height:40px;padding:0 28px;border-radius:39px;border:0;background:#fff;color:#000;font:600 16px/1 Montserrat,sans-serif;cursor:pointer;opacity:0;transform:translateY(10px);transition:.4s var(--ease);pointer-events:none}
+.close.on{opacity:1;transform:none;pointer-events:auto}
+.close.dark{background:#000;color:#fff}
+</style>
+<style>
+/* ---------- страница проекта: первый экран на всю высоту, дальше слайды в одну колонку ---------- */
+.pp{position:fixed;inset:0;z-index:45;background:#000;color:#fff;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+.pp-hero{position:relative;height:100vh;height:100svh;overflow:hidden;background:#111}
+.pp-hero img{position:absolute;object-fit:cover;display:block}
+.pp-info{margin-bottom:clamp(32px,4vw,56px)}
+.pp-title{margin:0;font:700 clamp(40px,5vw,80px)/1.04 Montserrat,sans-serif;letter-spacing:-.015em}
+.pp-title .gl{white-space:pre}
+.pp-tags{margin-top:18px}
+.pp-lead{margin:18px 0 0;max-width:680px;font:500 clamp(16px,1.4vw,20px)/1.4 Montserrat,sans-serif;color:#9a9a9a}
+.pp-body{width:min(1240px,calc(100% - 2*clamp(16px,2.05vw,30px)));margin:0 auto;padding:clamp(48px,6vw,96px) 0 140px;container-type:inline-size}
+.pp-head{display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px}
+.pp-head h1{margin:0;font:700 clamp(32px,4.2vw,64px)/1.042 Montserrat,sans-serif;letter-spacing:-.01em}
+.pp-desc{margin:16px 0 0;max-width:760px;font:500 clamp(16px,1.4vw,20px)/1.4 Montserrat,sans-serif;color:#9a9a9a}
+.pp .tag{border-color:#fff;color:#fff}
+.hdr.inv.dk{height:62px;background:rgba(0,0,0,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.pp-list{display:grid;gap:clamp(14px,1.6vw,24px)}
+.pp-m{display:block;width:100%;height:auto;border-radius:min(50px,4.07cqw);background:#0b0b0b;object-fit:cover}
+.pp-t{margin:clamp(20px,3.4vw,48px) 0;max-width:760px;font:500 clamp(18px,1.7vw,26px)/1.35 Montserrat,sans-serif;text-wrap:pretty}
+.pp-cta{display:inline-flex;align-items:center;gap:10px;margin-top:clamp(32px,4vw,56px);height:48px;padding:0 28px;border-radius:39px;background:#fff;color:#000;font:600 18px/1 Montserrat,sans-serif;transition:transform .35s var(--ease)}
+.pp-cta:hover{transform:translateY(-2px) scale(1.03)}
+.pp-cta{padding-right:10px}
+.pp-cta .arw{flex:none;transition:transform .45s var(--ease)}
+.pp-cta:hover .arw{transform:rotate(45deg)}
+.pp{--abg:#000}.pp.light{--abg:#fff}
+.pp-in{justify-self:start;margin:clamp(6px,1vw,14px) 0}
+/* слайды на страницах проектов — без скругления; весь текст серый, как описание */
+.pp .pp-m{border-radius:5px!important}
+.pp .pp-m.pp-s{border-radius:0!important}
+.pp.sharp .pp-m,.pp.sharp img,.pp.sharp video{border-radius:0!important}
+.pp .pp-m{background:var(--c,#0b0b0b)!important}
+.pp-m.fd{color:transparent}
+.pp-m.fd.late{animation:fdin .7s var(--ease) both}
+@keyframes fdin{from{filter:blur(14px) saturate(.6);opacity:.55}to{filter:none;opacity:1}}
+.pp-bar{position:fixed;left:0;top:0;height:2px;width:100%;z-index:60;background:currentColor;transform-origin:0 50%;transform:scaleX(0);transition:transform .35s var(--ease),opacity .5s;color:#9a9a9a;pointer-events:none}
+.pp-bar.done{opacity:0}
+
+.pp .pp-t,.pp .pp-pr,.pp .pp-pr p,.pp .pp-cred{color:#9a9a9a;opacity:1}
+.pp .pp-cta{background:transparent;color:#9a9a9a;border:1px solid #9a9a9a}
+
+/* на чёрном фоне всё — тем же серым, что и текст */
+body:has(.pp:not(.light)) .close{background:transparent;color:#9a9a9a;box-shadow:inset 0 0 0 1px #9a9a9a}
+
+.ld.pl.dark{color:#9a9a9a}
+
+.pp.light .pp-t,.pp.light .pp-pr,.pp.light .pp-pr p,.pp.light .pp-cred{color:#7d7d7d}
+.pp.light .pp-cta{background:transparent;color:#7d7d7d;border-color:#7d7d7d}
+
+/* узкие текстовые полосы из презентаций — без скругления, сливаются с фоном */
+.pp-m.pp-s{border-radius:0;background:transparent}
+.pp-t{white-space:pre-line}
+.pp-cred{margin:10px 0 0;font:500 15px/1.4 Montserrat,sans-serif;opacity:.55}
+.pp-cred-end{margin:clamp(40px,5vw,72px) 0 0;font-size:clamp(15px,1.25vw,18px)}
+.pp-pr{margin:clamp(8px,1.4vw,20px) 0;max-width:900px;border:1px solid currentColor;border-radius:24px;padding:18px 24px}
+.pp-pr summary{cursor:pointer;font:600 clamp(16px,1.4vw,20px)/1.3 Montserrat,sans-serif;list-style:none}
+.pp-pr summary::after{content:" +"}.pp-pr[open] summary::after{content:" −"}
+.pp-pr p{margin:14px 0 0;white-space:pre-line;font:500 15px/1.55 Montserrat,sans-serif;opacity:.75}
+/* светлые проекты (цифрик, мувик) — белый фон, как в их презентациях */
+.pp.light{background:#fff;color:#000}
+.pp.light .tag{border-color:#000;color:#000}
+.pp.light .pp-lead{color:#7d7d7d}
+
+.pp.light .pp-m{background:#f2f2f2}
+.pp.light .pp-m.pp-s{background:transparent}
+.pp .rv2{opacity:0;transform:translateY(40px);filter:blur(6px);transition:opacity 1s var(--ease),transform 1.1s var(--ease),filter 1s var(--ease)}
+.pp .rv2.in{opacity:1;transform:none;filter:none}
+</style>
+<style>
+/* ---------- резюме (Figma «резюме», кадр 1837) ---------- */
+.cv{position:fixed;inset:0;z-index:45;background:#fff;color:#1e1e1e;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;opacity:0;visibility:hidden;transform:translateY(4vh);transition:opacity .6s var(--ease),transform .8s var(--ease),visibility 0s .8s}
+.cv.on{opacity:1;visibility:visible;transform:none;transition:opacity .6s var(--ease),transform .8s var(--ease)}
+.cv-w{width:min(1718px,calc(100% - 2*clamp(16px,2.05vw,30px)));margin:0 auto;padding:clamp(110px,9vw,150px) 0 clamp(60px,6vw,110px);--fs:clamp(15px,1.345vw,24.7px)}
+.cv-top{position:relative;display:grid;grid-template-columns:minmax(0,457fr) minmax(0,1261fr);gap:clamp(20px,2.98vw,55px);align-items:stretch}
+.cv-ph{display:block;width:100%;height:auto;align-self:start;aspect-ratio:457/578;object-fit:cover;border-radius:clamp(10px,.84vw,15.4px);background:#d9d4cf}
+.cv-r{display:flex;flex-direction:column;align-items:flex-start;padding-top:clamp(0px,.34vw,6px)}
+.cv-pill,.cv-tag{display:inline-flex;align-items:center;height:clamp(28px,2.04vw,37.5px);padding:0 clamp(14px,1.68vw,30.9px);border:1.5px solid #000;border-radius:111px;font:600 clamp(13px,1vw,18.45px)/1 Montserrat,sans-serif;color:#000;white-space:nowrap}
+.cv-year{position:absolute;right:0;top:0;font:600 clamp(13px,1.18vw,21.6px)/1 Montserrat,sans-serif;color:#ababab}
+.cv-name{margin:auto 0 0;font:700 clamp(46px,6.72vw,123.5px)/.826 Montserrat,sans-serif;letter-spacing:-.005em;color:#1e1e1e}
+.cv-name span{display:block}
+.cv-role{margin:clamp(14px,1.3vw,24px) 0 0;font:600 clamp(19px,2.02vw,37px)/1.2 Montserrat,sans-serif;text-transform:lowercase;color:#000}
+.cv-tags{display:flex;flex-direction:column;gap:clamp(8px,.67vw,12.35px);margin-top:auto;padding-top:clamp(20px,2.4vw,44px)}
+.cv-tags div{display:flex;flex-wrap:wrap;gap:clamp(8px,.67vw,12.35px)}
+.cv-grid{display:grid;grid-template-columns:1fr 1fr;column-gap:clamp(28px,4.4vw,80px);row-gap:clamp(56px,7.4vw,134px);margin-top:clamp(64px,7.6vw,138px)}
+.cv-sec h2{margin:0;padding-bottom:clamp(6px,.4vw,8px);border-bottom:1.54px solid #6b6b6b;font:700 clamp(32px,3.36vw,61.75px)/1.2 Montserrat,sans-serif;text-transform:lowercase;color:#000}
+.cv-sec .bd{padding-top:clamp(18px,1.7vw,31px);font:600 var(--fs)/1.22 Montserrat,sans-serif}
+.cv-exp p{margin:0 0 1.22em;text-transform:lowercase;color:#000}.cv-exp p:last-child{margin:0}
+.cv-exp i{display:block;font-style:normal;color:#ababab}
+.cv-ed{display:flex;flex-direction:column;gap:clamp(24px,2.2vw,40px)}
+.cv-ed .d{margin:0;font:600 clamp(13px,1.18vw,21.6px)/1.4 Montserrat,sans-serif;color:#6b6b6b}
+.cv-ed .n{margin:8px 0 0;font:700 clamp(17px,1.47vw,27px)/1.25 Montserrat,sans-serif;color:#1e1e1e;max-width:439px}
+.cv-ed .t{margin:8px 0 0;font:500 var(--fs)/1.4 Montserrat,sans-serif;color:#1e1e1e}
+.cv-ed .t.sb{font-weight:600}
+.cv-li{display:flex;flex-direction:column;gap:clamp(12px,1.2vw,22px);max-width:559px}
+.cv-li p,.cv-tl p{margin:0;font:500 var(--fs)/1.4 Montserrat,sans-serif;color:#6b6b6b;text-transform:lowercase}
+.cv-li b,.cv-tl b{font-weight:600;color:#1e1e1e}
+.cv-tl{display:flex;flex-direction:column;gap:clamp(10px,.84vw,15.4px)}
+.cv-tl div{display:flex;align-items:center;gap:clamp(16px,1.68vw,30.9px)}
+.cv-tl img{flex:none;width:clamp(48px,4.23vw,77.7px);height:auto;aspect-ratio:1;border-radius:clamp(6px,.5vw,9.26px)}
+.cv-tl p{max-width:600px}
+.cv-ct{margin-top:clamp(56px,7.4vw,134px)}
+.cv-ct h2{margin:0;padding-bottom:clamp(6px,.4vw,8px);border-bottom:1.54px solid #6b6b6b;font:700 clamp(32px,3.36vw,61.75px)/1.2 Montserrat,sans-serif;text-transform:lowercase;color:#000}
+.cv-cl{display:flex;justify-content:space-between;flex-wrap:wrap;gap:18px 40px;padding-top:clamp(18px,1.76vw,32px)}
+.cv-cl a{display:inline-flex;align-items:center;gap:clamp(10px,1.18vw,21.6px);font:600 clamp(16px,1.345vw,24.7px)/1.2 Montserrat,sans-serif;text-transform:lowercase;color:#000;transition:opacity .3s}
+.cv-cl a:hover{opacity:.6}
+.cv-cl img{width:clamp(36px,2.74vw,50.3px);height:auto;aspect-ratio:1;flex:none}
+.cv .rv{opacity:0;transform:translateY(36px);filter:blur(6px);transition:opacity .9s var(--ease),transform 1s var(--ease),filter .9s var(--ease)}
+.cv .rv.in{opacity:1;transform:none;filter:none}
+@media(max-width:820px){
+  .cv-top{grid-template-columns:1fr;gap:24px}
+  .cv-ph{width:min(100%,360px)}
+  .cv-year{top:auto;bottom:100%;margin-bottom:10px}
+  .cv-r{padding-top:0}.cv-name{margin-top:18px}
+  .cv-grid{grid-template-columns:1fr}
+  .cv-cl{flex-direction:column}
+}
+</style>
+<section class="cv" id="cv" aria-label="резюме" aria-hidden="true">
+ <div class="cv-w">
+  <div class="cv-top rv">
+   <img class="cv-ph" src="photo.webp" width="1371" height="1734" alt="Карина Манукян">
+   <div class="cv-r">
+    <span class="cv-pill">резюме</span>
+    <span class="cv-year">2026</span>
+    <h1 class="cv-name"><span>Манукян</span><span>Карина</span></h1>
+    <p class="cv-role">UI/UX и веб-дизайнер</p>
+    <div class="cv-tags"><div><span class="cv-tag">ui/ux</span><span class="cv-tag">веб-дизайн</span></div><div><span class="cv-tag">3D</span><span class="cv-tag">tilda</span><span class="cv-tag">айдентика</span></div></div>
+   </div>
+  </div>
+  <div class="cv-grid">
+   <section class="cv-sec rv"><h2><span class="gl" data-text="опыт"></span></h2><div class="bd cv-exp">
+    <p><i>2024 — настоящее время</i>фриланс-дизайнер</p>
+    <p><i>май 2026 — настоящее время</i>«занесло»<br>разработка лендинга на tilda</p>
+    <p><i>февраль — март 2026</i>«aripari»<br>создание айдентики и сайта</p>
+    <p><i>январь 2026</i>веб-дизайнер в «youlead»</p>
+    <p><i>собственные проекты</i>веб-дизайн, ui/ux, коммуникационный<br>дизайн, 3d и визуальные системы</p>
+   </div></section>
+   <section class="cv-sec rv"><h2><span class="gl" data-text="образование"></span></h2><div class="bd cv-ed">
+    <div><p class="d">2025 — настоящее время</p><p class="n">НИУ ВШЭ</p><p class="t">Программа «Дизайн<br>и программирование»</p></div>
+    <div><p class="d">2019 — 2023</p><p class="n">Художественная школа им. Е. А. Кольченко</p><p class="t">Окончена с отличием</p></div>
+    <div><p class="d">языки</p><p class="t sb">русский — родной<br>английский — B2<br>армянский — B1</p></div>
+   </div></section>
+   <section class="cv-sec rv"><h2><span class="gl" data-text="навыки"></span></h2><div class="bd cv-li">
+    <p><b>веб-интерфейсы</b> // лендинги и многостраничные сайты</p>
+    <p><b>айдентика</b> // логотип, фирменный стиль, визуальные системы</p>
+    <p><b>передача в разработку</b> // макеты, компоненты, адаптивы</p>
+    <p><b>исследования</b> // интервью, юзабилити-тесты</p>
+    <p><b>презентации и 3D</b> // подача идей клиенту, Blender</p>
+   </div></section>
+   <section class="cv-sec rv"><h2><span class="gl" data-text="инструменты"></span></h2><div class="bd cv-tl">
+    <div><img src="figma.webp" alt="Figma"><p><b>figma</b> // дизайн-системы, компоненты, прототипы</p></div>
+    <div><img src="adobe.webp" alt="Adobe"><p><b>adobe</b> // photoshop, illustrator, after effects</p></div>
+    <div><img src="tilda.webp" alt="Tilda"><p><b>tilda</b> // лендинги и многостраничные сайты</p></div>
+    <div><img src="blender.webp" alt="Blender"><p><b>blender</b> // 3d-моделирование и визуализация</p></div>
+    <div><img src="ai.webp" alt=""><p><b>midjourney, chatgpt, claude, cursor</b></p></div>
+    <div><img src="code.webp" alt=""><p><b>html, css, javascript, react</b></p></div>
+   </div></section>
+  </div>
+  <section class="cv-ct rv"><h2><span class="gl" data-text="контакты"></span></h2><div class="cv-cl">
+   <a href="https://hsedesign.ru/account/Karma" target="_blank" rel="noopener"><img src="ic-arrow.webp" alt="">портфолио</a>
+   <a href="https://t.me/karinmarins" target="_blank" rel="noopener"><img src="ic-tg.webp" alt="">@karinmarins</a>
+   <a href="tel:+79153123230"><img src="ic-call.webp" alt="">+7 (915) 312-32-30</a>
+   <a href="mailto:karinma07@mail.ru"><img src="ic-mail.webp" alt="">karinma07@mail.ru</a>
+  </div></section>
+ </div>
+</section>
+<style>
+/* ---------- поп-ап «написать мне» ---------- */
+.ct{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.28);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;visibility:hidden;transition:opacity .45s var(--ease),visibility 0s .5s}
+.ct.on{opacity:1;visibility:visible;transition:opacity .45s var(--ease)}
+.ct-c{position:relative;width:min(520px,100%);background:#fff;color:#000;border-radius:28px;padding:clamp(28px,3vw,40px);box-shadow:0 30px 80px rgba(0,0,0,.18);transform:translateY(24px) scale(.97);opacity:0;transition:transform .6s var(--ease),opacity .45s var(--ease)}
+.ct.on .ct-c{transform:none;opacity:1}
+.ct-c h3{margin:0 0 24px;font:700 clamp(32px,3vw,44px)/1.1 Montserrat,sans-serif;letter-spacing:-.01em}
+.ct-c .sub{margin:0 0 24px;font:500 15px/1.4 Montserrat,sans-serif;color:#9a9a9a}
+.ct-l{display:flex;flex-direction:column;gap:10px}
+.ct-l a{display:flex;align-items:center;gap:16px;padding:10px 14px 10px 10px;border-radius:999px;border:1px solid #e6e6e6;font:600 18px/1.2 Montserrat,sans-serif;color:#000;opacity:0;transform:translateY(12px);transition:background .3s,border-color .3s,opacity .5s var(--ease),transform .6s var(--ease)}
+.ct.on .ct-l a{opacity:1;transform:none}
+.ct.on .ct-l a:nth-child(1){transition-delay:0s,0s,.12s,.12s}.ct.on .ct-l a:nth-child(2){transition-delay:0s,0s,.18s,.18s}.ct.on .ct-l a:nth-child(3){transition-delay:0s,0s,.24s,.24s}.ct.on .ct-l a:nth-child(4){transition-delay:0s,0s,.3s,.3s}
+.ct-l a:hover{border-color:#000}
+.ct-l img{width:40px;height:40px;flex:none}
+.ct-l span{flex:1}
+.ct-l a::after{content:"↗";font-size:16px;color:#9a9a9a;transition:transform .3s var(--ease)}
+.ct-l a:hover::after{transform:translate(2px,-2px);color:#000}
+.ct-x{position:absolute;top:18px;right:18px;width:40px;height:40px;border-radius:50%;border:1px solid #e6e6e6;background:#fff;cursor:pointer;display:grid;place-items:center;transition:border-color .3s,transform .4s var(--ease)}
+.ct-x:hover{border-color:#000;transform:rotate(90deg)}
+.ct-r{position:relative;opacity:0;transform:translateY(12px);transition:opacity .5s var(--ease),transform .6s var(--ease)}
+.ct.on .ct-r{opacity:1;transform:none}
+.ct.on .ct-r:nth-child(1){transition-delay:.12s}.ct.on .ct-r:nth-child(2){transition-delay:.18s}.ct.on .ct-r:nth-child(3){transition-delay:.24s}.ct.on .ct-r:nth-child(4){transition-delay:.3s}
+.ct-l .ct-r a{opacity:1;transform:none;padding-right:64px}
+.ct-l a::after{display:none}
+.ct-cp{position:absolute;right:10px;top:50%;width:40px;height:40px;margin-top:-20px;border-radius:50%;border:1px solid #e6e6e6;background:#fff;color:#9a9a9a;cursor:pointer;display:grid;place-items:center;transition:color .3s,border-color .3s,transform .35s var(--ease)}
+.ct-cp:hover{color:#000;border-color:#000;transform:translateY(-2px) scale(1.06)}
+.ct-cp.ok{color:#000;border-color:#000}
+.ct-copy{position:absolute;left:50%;bottom:16px;transform:translate(-50%,8px);font:500 13px/1 Montserrat,sans-serif;color:#9a9a9a;opacity:0;transition:.3s}
+.ct-copy.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<div class="ct" id="ct" role="dialog" aria-modal="true" aria-labelledby="ctT" aria-hidden="true">
+ <div class="ct-c">
+  <button class="ct-x" type="button" aria-label="закрыть"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 1l12 12M13 1 1 13" stroke="#000" stroke-width="1.6"/></svg></button>
+  <h3 id="ctT"><span class="gl" data-text="контакты"></span></h3>
+  <div class="ct-l">
+   <div class="ct-r"><a href="https://t.me/karinmarins" target="_blank" rel="noopener"><img src="ic-tg.webp" alt=""><span>@karinmarins</span></a><button class="ct-cp" type="button" data-copy="@karinmarins" aria-label="скопировать @karinmarins"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button></div>
+   <div class="ct-r"><a href="mailto:karinma07@mail.ru"><img src="ic-mail.webp" alt=""><span>karinma07@mail.ru</span></a><button class="ct-cp" type="button" data-copy="karinma07@mail.ru" aria-label="скопировать karinma07@mail.ru"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button></div>
+   <div class="ct-r"><a href="tel:+79153123230"><img src="ic-call.webp" alt=""><span>+7 (915) 312-32-30</span></a><button class="ct-cp" type="button" data-copy="+7 (915) 312-32-30" aria-label="скопировать +7 (915) 312-32-30"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button></div>
+   <div class="ct-r"><a href="https://hsedesign.ru/account/Karma" target="_blank" rel="noopener"><img src="ic-arrow.webp" alt=""><span>портфолио на hsedesign</span></a><button class="ct-cp" type="button" data-copy="https://hsedesign.ru/account/Karma" aria-label="скопировать портфолио на hsedesign"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button></div>
+  </div>
+  <p class="ct-copy" id="ctCopy">скопировано</p>
+ </div>
+</div>
+<button class="close" id="close" type="button"><span class="gl" data-text="закрыть"></span></button>
+
+<script>
+{
+/* Данные проектов. Названия и описания взяты с самих картинок; теги, год и ссылки — временные, замените своими. */
+const projects=[
+  {name:'web synthesizer',desc:'браузерный синтезатор в виде постера',tags:['ui/ux'],year:'2026',url:'#',imgs:['p1c.webp?v=4'],theme:'dark',sharp:true,pageTags:['креативное программирование'],page:[{"video": "synth-01.mp4?v=2", "poster": "synth-01-poster.webp?v=4", "w": 1280, "h": 720, "strip": false, "c": "#18200f"}, {"img": "synth-02.webp?v=4", "w": 1800, "h": 229, "strip": true, "c": "#040802"}, {"video": "synth-03.mp4?v=2", "poster": "synth-03-poster.webp?v=4", "w": 1600, "h": 155, "strip": true, "c": "#4c7a0f"}, {"img": "synth-04.webp?v=4", "w": 1800, "h": 291, "strip": true, "c": "#050a02"}, {"img": "synth-05.webp?v=4", "w": 1800, "h": 931, "strip": false, "c": "#95d231"}, {"text": "круг — она: хор поёт гласные «у» → «а» и дышит\nквадрат — он: дерево, низкий барабан и маримба со стуком палочки\n\nовал — колокол с переливом, ведёт мотив\nмалые круги — капля, окарина, птица\nкапсула — удвоитель: копия звука справа\nпрямоугольник — щипковая струна, полиметр"}, {"video": "synth-06.mp4?v=2", "poster": "synth-06-poster.webp?v=4", "w": 1600, "h": 371, "strip": false, "c": "#6fe841"}, {"img": "synth-07.webp?v=4", "w": 1800, "h": 335, "strip": true, "c": "#060d03"}, {"img": "synth-08.webp?v=4", "w": 1800, "h": 279, "strip": true, "c": "#0b1609"}, {"img": "synth-09.webp?v=4", "w": 1800, "h": 570, "strip": false, "c": "#0b0b0b"}, {"text": "что слышно, когда…\n\nформа слева или справа — звук слева или справа\nформа выше — звук выше и дальше\nформы накладываются — звучит аккорд\nформы сливаются — рождается новая форма и новый голос\nистория переходит в новую сцену — меняется настроение"}, {"img": "synth-10.webp?v=4", "w": 1800, "h": 279, "strip": true, "c": "#101b09"}, {"text": "лады выбирались на слух в лаборатории гармонии: я переключала лад, тонику и темп, слушала разницу и сохраняла варианты.\n\nвсё звучит вокруг ре мажора и си минора, поэтому любые формы вместе созвучны."}, {"img": "synth-11.webp?v=4", "w": 1800, "h": 629, "strip": false, "c": "#4ba52c"}, {"text": "создано исключительно для выбора звуков"}, {"link": "https://karina156.github.io/harmony-lab/", "label": "перейти в гармонию"}, {"img": "synth-12.webp?v=4", "w": 1800, "h": 195, "strip": true, "c": "#17230a"}, {"img": "synth-13.webp?v=4", "w": 1800, "h": 975, "strip": false, "c": "#3f332e"}, {"img": "synth-14.webp?v=4", "w": 1800, "h": 456, "strip": false, "c": "#2e2626"}, {"img": "synth-15.webp?v=4", "w": 1800, "h": 1012, "strip": false, "c": "#365d21"}, {"img": "synth-16.webp?v=4", "w": 1800, "h": 279, "strip": true, "c": "#0a1107"}, {"img": "synth-17.webp?v=4", "w": 1800, "h": 1012, "strip": false, "c": "#34581a"}, {"img": "synth-18.webp?v=4", "w": 1800, "h": 1012, "strip": false, "c": "#497e24"}, {"img": "synth-19.webp?v=4", "w": 1800, "h": 279, "strip": true, "c": "#0b1107"}, {"img": "synth-20.webp?v=4", "w": 1800, "h": 1012, "strip": false, "c": "#4e7836"}, {"img": "synth-21.webp?v=4", "w": 1800, "h": 1012, "strip": false, "c": "#4e6834"}, {"img": "synth-22.webp?v=4", "w": 1800, "h": 1012, "strip": false, "c": "#80e62a"}, {"img": "synth-23.webp?v=4", "w": 1800, "h": 279, "strip": true, "c": "#0a1207"}, {"link": "https://karina156.github.io/sint-3/", "label": "веб-синтезатор"}, {"img": "synth-24.webp?v=4", "w": 1800, "h": 279, "strip": true, "c": "#060b05"}, {"link": "https://www.figma.com/design/eqCyWDutUVsWa6LqrqHStL/", "label": "фигма"}, {"img": "synth-25.webp?v=4", "w": 1800, "h": 1012, "strip": false, "c": "#647445"}, {"img": "synth-26.webp?v=4", "w": 1800, "h": 279, "strip": true, "c": "#060b05"}, {"link": "https://github.com/karina156/sint-3", "label": "гитхаб"}, {"img": "synth-27.webp?v=4", "w": 1800, "h": 279, "strip": true, "c": "#11190c"}, {"prompt": "Промпт-дизайн: как создавался синтезатор\nТы фронтенд-разработчик и саунд-дизайнер. Собери веб-синтезатор «web synthesizer — geometric performance» как интерактивный постер-инструмент.\nИсточник правды — приложенный .fig: размеры, позиции, повороты, сетка, типографика (Evolventa Regular/Bold внутри одного слова), цвета и градиенты. Композицию не менять.\nСтек: HTML, CSS, vanilla JS, Web Audio API, Canvas. Без React и тяжёлых библиотек, звук генерируется, а не проигрывается из mp3.\nФайлы: index.html, styles/ (main, playground, animations), scripts/ (audio, collisions, interactions, grid, ui, story, app).\nМодель инструмента: каждая форма — голос на своём канале (фильтр → громкость → панорама → посылы в реверберацию и эхо). Круг — мягкий хор, квадрат — деревянный ритм; остальные формы — их дети.\nМесто формы на экране задаёт панораму и высоту, наложение форм звучит аккордом, вступления квантуются на долю.\nПоведение каждого элемента опиши отдельно: что делает тап, перетаскивание, стрелки, рамки, капсула, угловые кнопки (+ / − громкость, f финал, r заново).\nПороги — числами: касание при перекрытии 22%, слияние при 40%.\nЯзык движения: да — пружина, перелёт, лёгкое дрожание, пульс в темпе; нет — стекло, размытие, свечение, стандартные UI-паттерны.\nПорядок работы: сначала разбери Figma и перечисли элементы, потом пиши код. Без псевдокода и заглушек. Адаптивы: десктоп, планшет, телефон, без обрезанных букв."}, {"prompt": "Промпт-дизайн: как создавалась гармония\nПомоги мне выбрать гармонию синтезатора на слух, а не на словах.\nМоё высказывание: «все формы происходят от двух, как человек — от мужчины и женщины; формы рождаются по ходу пьесы, а в финале снова остаются двое, которые познали смысл друг в друге».\n1. Собери страницу-лабораторию: лад (9 ладов с описанием характера), тоника, темп, движение аккордов (покой, шаг, качание, дом, путь, спуск). Звучат те же голоса, что в синтезаторе: хор круга, дерево квадрата, колокол ребёнка. Кнопка «встреча»: наложение звучит терцией → квинтой → октавой, затем рождение.\n2. Дай сохранять варианты с короткой заметкой «что я слышу» и отмечать главный — только по моему нажатию.\n3. Каждой сцене истории подбери мир: он одинок, она потеряна, поиск, встреча, свет, снова двое. Финал — ре мажор.\n4. Перенеси выбор в синтезатор по правилам: одна тональная семья (ре мажор / си минор), одна общая сетка\nНикакой случайности: каждый звук попадает в ноты."}, {"video": "synth-28.mp4?v=3", "poster": "synth-28-poster.webp?v=4", "w": 1920, "h": 1080, "strip": false, "c": "#4d683d"}, {"link": "https://karina156.github.io/sint-3/", "label": "открыть синтезатор"}]},
+  {name:'печатает',hidden:true,desc:'лонгрид о том, как дизайн мессенджеров создаёт ощущение живого собеседника',tags:['ui/ux'],year:'2026',url:'#',imgs:['p2.webp?v=4']},
+  {name:'цифрик',desc:'медиа цифровой безопасности для детей',tags:['ui/ux'],year:'2026',url:'#',imgs:['p3c.webp?v=4'],theme:'light',pageTags:['дизайн медиа'],credits:'в команде с Алиной Мешавкиной',page:[{"video": "cifrik-01.mp4?v=2", "poster": "cifrik-01-poster.webp?v=4", "w": 1920, "h": 776, "strip": false, "c": "#2cbefa"}, {"img": "cifrik-02.webp?v=6", "w": 1750, "h": 234, "strip": true, "c": "transparent"}, {"img": "cifrik-03.webp?v=4", "w": 1800, "h": 1013, "strip": false, "c": "#9ab1a0"}, {"video": "cifrik-04.mp4?v=2", "poster": "cifrik-04-poster.webp?v=4", "w": 1920, "h": 960, "strip": false, "c": "#edf1f1"}, {"video": "cifrik-05.mp4?v=2", "poster": "cifrik-05-poster.webp?v=4", "w": 1920, "h": 1080, "strip": false, "c": "#6dcdf5"}, {"img": "cifrik-06.webp?v=6", "w": 1800, "h": 229, "strip": true, "c": "transparent"}, {"video": "cifrik-07.mp4?v=2", "poster": "cifrik-07-poster.webp?v=4", "w": 1920, "h": 1080, "strip": false, "c": "#d7dede"}, {"img": "cifrik-08.webp?v=6", "w": 1800, "h": 1013, "strip": false, "c": "transparent"}, {"video": "cifrik-09.mp4?v=2", "poster": "cifrik-09-poster.webp?v=4", "w": 1920, "h": 844, "strip": false, "c": "#eff1f2"}, {"video": "cifrik-10.mp4?v=2", "poster": "cifrik-10-poster.webp?v=4", "w": 1920, "h": 1080, "strip": false, "c": "#6bccf5"}, {"link": "https://clck.ru/3Wgxpd", "label": "прототип"}, {"video": "cifrik-11.mp4?v=2", "poster": "cifrik-11-poster.webp?v=4", "w": 1920, "h": 1080, "strip": false, "c": "#d3d8d4"}, {"img": "cifrik-12.webp?v=6", "w": 1800, "h": 229, "strip": true, "c": "transparent"}, {"img": "cifrik-13.webp?v=4", "w": 1800, "h": 1013, "strip": false, "c": "#cbe3f1"}, {"link": "https://clck.ru/3Wgxzd", "label": "вк"}, {"img": "cifrik-14.webp?v=4", "w": 1800, "h": 1013, "strip": false, "c": "#a1b0d1"}, {"video": "cifrik-15.mp4?v=2", "poster": "cifrik-15-poster.webp?v=4", "w": 1920, "h": 1080, "strip": false, "c": "#d9e5e6"}, {"link": "https://clck.ru/3Wgy2n", "label": "инста"}, {"img": "cifrik-16.webp?v=6", "w": 1800, "h": 229, "strip": true, "c": "transparent"}, {"video": "cifrik-17.mp4?v=3", "poster": "cifrik-17-poster.webp?v=4", "w": 1920, "h": 1080, "strip": false, "c": "#70bad4"}, {"link": "https://hseadc.github.io/Tsifrik/", "label": "открыть сайт"}]},
+  {name:'мувик',desc:'музыкальная социальная сеть',tags:['ui/ux'],year:'2026',url:'#',imgs:['p4.webp?v=4'],theme:'light',pageTags:['базовый курс коммуникационного дизайна','брендинг'],page:[{"img": "muvik-01.webp?v=6", "w": 1800, "h": 644, "strip": false, "c": "transparent"}, {"img": "muvik-02.webp?v=4", "w": 1800, "h": 196, "strip": true, "c": "#edf0fe"}, {"video": "muvik-03.mp4?v=2", "poster": "muvik-03-poster.webp?v=4", "w": 1988, "h": 688, "strip": false, "c": "#f1a6e9"}, {"img": "muvik-04.webp?v=6", "w": 1800, "h": 825, "strip": false, "c": "transparent"}, {"video": "muvik-05.mp4?v=2", "poster": "muvik-05-poster.webp?v=4", "w": 1968, "h": 1062, "strip": false, "c": "#f7f8ff"}, {"img": "muvik-06.webp?v=6", "w": 1800, "h": 1012, "strip": false, "c": "transparent"}, {"img": "muvik-07.webp?v=6", "w": 1800, "h": 1012, "strip": false, "c": "transparent"}, {"img": "muvik-08.webp?v=4", "w": 1800, "h": 196, "strip": true, "c": "#eef0ff"}, {"img": "muvik-09.webp?v=4", "w": 1800, "h": 1012, "strip": false, "c": "#7e8098"}, {"img": "muvik-10.webp?v=4", "w": 1800, "h": 1012, "strip": false, "c": "#837a76"}, {"img": "muvik-11.webp?v=4", "w": 1800, "h": 196, "strip": true, "c": "#f3f4ff"}, {"video": "muvik-12.mp4?v=2", "poster": "muvik-12-poster.webp?v=4", "w": 1920, "h": 1080, "strip": false, "c": "#bbb8d1"}, {"img": "muvik-13.webp?v=6", "w": 1800, "h": 1012, "strip": false, "c": "transparent"}, {"img": "muvik-14.webp?v=6", "w": 1800, "h": 1012, "strip": false, "c": "transparent"}, {"img": "muvik-15.webp?v=4", "w": 1800, "h": 1012, "strip": false, "c": "#888abb"}, {"video": "muvik-16.mp4?v=2", "poster": "muvik-16-poster.jpg?v=2", "w": 1920, "h": 1080, "strip": false, "c": "#a1bcdf"}, {"img": "muvik-17.webp?v=6", "w": 1800, "h": 1012, "strip": false, "c": "transparent"}, {"img": "muvik-18.webp?v=6", "w": 1800, "h": 1012, "strip": false, "c": "transparent"}, {"video": "muvik-19.mp4?v=2", "poster": "muvik-19-poster.webp?v=4", "w": 1988, "h": 1118, "strip": false, "c": "#8f9aea"}, {"link": "https://clck.ru/3UMPRd", "label": "перейти"}, {"img": "muvik-20.webp?v=4", "w": 1800, "h": 656, "strip": false, "c": "#a698c2"}, {"img": "muvik-21.webp?v=6", "w": 1800, "h": 1012, "strip": false, "c": "transparent"}, {"link": "https://clck.ru/3UMPV7", "label": "перейти"}]},
+  {name:'chik',desc:'интерактивный веб-плакат с птицами-исполнителями',tags:['ui/ux'],year:'2026',url:'#',imgs:['p5.webp?v=4'],
+   /* страница проекта: слайды друг за другом, тексты между ними — как на hsedesign */
+   link:{href:'https://karina156.github.io/chik-3/',label:'посмотреть веб-плакат'},
+   pageTags:['креативное программирование','веб-плакат','музыкальный проект'],
+   page:[
+    {img:'chik-02.webp?v=4',w:1988,h:836},
+    {text:'музыкальная платформа для птиц, где пернатые становятся артистами и слушателями и свободно выражают себя через музыку.'},
+    {video:'chik-03.mp4?v=2',poster:'chik-03-poster.webp?v=4',w:1988,h:846},
+    {img:'chik-04.webp?v=4',w:1988,h:629},
+    {text:'веб-плакат, в котором можно познакомиться с платформой, услышать треки птиц и собрать свой плейлист.'},
+    {video:'chik-05.mp4?v=2',poster:'chik-05-poster.webp?v=4',w:1988,h:452},
+    {text:'я создала с помощью ии фотографии птиц-артистов и музыкальные композиции в стиле чириканья, вдохновлённые реальными певцами, жанрами и треками.'},
+    {video:'chik-06.mp4?v=2',poster:'chik-06-poster.webp?v=4',w:1988,h:1118},
+    {video:'chik-07.mp4?v=2',poster:'chik-07-poster.webp?v=4',w:1988,h:1118},
+    {img:'chik-08.webp?v=4',w:1988,h:1118},
+    {img:'chik-09.webp?v=4',w:1988,h:1118},
+    {img:'chik-10.webp?v=4',w:1988,h:1118}
+   ]}
+].filter(p=>!p.hidden); /* скрытые проекты (hidden:true) не показываются */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* Позиции из Figma (кадр 1440×888): верх карточек в стопке, ширина 1197.6, высота 672.9, радиус 48.76 */
+const FIG={W:1440,H:888,cw:1197.6,ch:672.9,tops:[317.9,480.2,580.8,664.6,750.2],ins:111.16,r:48.764};
+const RISEN=[143.75,184.1,231.3,293.2,353.4];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const hdr=document.getElementById('hdr'),layer=document.getElementById('layer');
+const ARROW='<svg class="arw" width="28" height="28" viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="25" fill="currentColor"/><path d="M16.5 33.5 33 17M20.5 16.5H33.5V29.5" fill="none" stroke="var(--abg,#fff)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/* ---------- разметка: экран проекта и навигация ---------- */
+const N=projects.length,R=()=>innerWidth<900?20:30;
+const stage=document.getElementById('stage'),shot=document.getElementById('shot'),tagsEl=document.getElementById('tags'),ti=document.getElementById('ti'),ttl=document.getElementById('ttl');
+ttl.dataset.text=projects[0].name;ttl.setAttribute('aria-label',projects[0].name);
+const tagsHTML=i=>projects[i].tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('');
+tagsEl.innerHTML=tagsHTML(0);
+shot.innerHTML=projects.map((p,i)=>`<button class="slot s${i}${i?'':' cur'}" type="button" style="z-index:${i?0:1}" aria-label="Открыть ${esc(p.name)} на весь экран"><img src="${p.imgs[0]}" alt="${esc(p.name)}" decoding="sync"></button>`).join('');
+const slots=[...shot.children];
+shot.insertAdjacentHTML('beforeend','<p class="plq" id="plq"></p>');
+/* ---------- типографика: без висячих предлогов и союзов ---------- */
+const NB_RE=/(^|[\s(«"„—–-])(в|и|с|к|о|у|а|я|на|по|за|из|до|от|не|но|ни|об|во|со|ко|же|ли|бы|для|без|при|под|над|про|что|как|или|его|это|их|мы|вы|он|она|они|то)[ \t]+/giu;
+const nb=t=>t.replace(NB_RE,(m,p,w)=>p+w+'\u00A0').replace(NB_RE,(m,p,w)=>p+w+'\u00A0').replace(/[ \t]+([—–])/g,'\u00A0$1');
+function typo(root){const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&n.parentElement.closest('.gl,script,style,textarea')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});const a=[];while(tw.nextNode())a.push(tw.currentNode);a.forEach(n=>{const v=nb(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v})}
+const plq=document.getElementById('plq');plq.textContent=nb(projects[0].desc);
+document.getElementById('pnavList').innerHTML='<span class="pill" id="pill" aria-hidden="true"></span>'+projects.map((p,i)=>`<li><a href="#p${i}" data-i="${i}" aria-label="${esc(p.name)}"><span class="gl" data-text="${esc(p.name)}"></span></a></li>`).join('');
+layer.innerHTML=projects.map((p,i)=>`<div class="card" tabindex="0" role="button" aria-label="Открыть проект ${esc(p.name)}" data-i="${i}" style="z-index:${i+1}">
+  <div class="enter" style="animation-delay:${.55+i*.13}s"><div class="lift"><div class="face"><img src="${p.imgs[0]}" alt="${esc(p.name)}" draggable="false"></div></div></div></div>`).join('');
+const cards=[...layer.querySelectorAll('.card')],faces=cards.map(c=>c.querySelector('.face'));
+
+/* ---------- глитч ---------- */
+const POOL='аоеирнтсклмпдбгжзюяфхцчшэaeiorstnkxz01/*';
+const gls=new Map();
+document.querySelectorAll('.gl').forEach(el=>{
+  const w=el.dataset.text;
+  el.innerHTML=[...w].map(()=>'<span aria-hidden="true"></span>').join('');
+  gls.set(el,{el,w,sp:[...el.children]});
+});
+function scramble(el,delay=0){
+  const g=gls.get(el);if(!g)return;
+  const {w,sp}=g;
+  if(reduce){sp.forEach((s,i)=>s.textContent=w[i]);return}
+  /* каждая буква держит ширину своей настоящей буквы — эффект идёт ровно в длину слова и в одну строку */
+  sp.forEach((s,i)=>{s.textContent=w[i];s.style.width='';s.classList.remove('scr')});
+  sp.forEach((s,i)=>{s.style.width=s.getBoundingClientRect().width+'px'});
+  setTimeout(()=>{el.classList.remove('glitch');void el.offsetWidth;el.classList.add('glitch')},delay);
+  const start=performance.now()+delay;
+  const n=w.length,dur=Math.min(1100,420+n*55);
+  const done=[...w].map((_,i)=>start+180+i*(dur/n)+Math.random()*90);
+  const next=new Array(n).fill(0);
+  (function tick(t){
+    let all=true;
+    sp.forEach((s,i)=>{
+      if(w[i]===' '){s.textContent=' ';return}
+      if(t<start){all=false;return}
+      if(t>=done[i]){if(s.textContent!==w[i]||s.classList.contains('scr')){s.textContent=w[i];s.classList.remove('scr')}return}
+      all=false;
+      if(t>=next[i]){s.textContent=POOL[(Math.random()*POOL.length)|0];s.classList.add('scr');next[i]=t+70+Math.random()*50}
+    });
+    if(!all)requestAnimationFrame(tick);else sp.forEach(s=>s.style.width='');
+  })(performance.now());
+}
+const menuGl=[...hdr.querySelectorAll('.gl')];
+const glitchMenu=(base=0)=>menuGl.forEach((el,i)=>scramble(el,base+[1,0,2][i]*120));
+/* ---------- фоновая подгрузка проектов ---------- */
+const VBLOB=new Map();
+const loadImg=u=>new Promise(r=>{const im=new Image();im.onload=()=>{(im.decode?im.decode():Promise.resolve()).then(r,r)};im.onerror=r;im.src=u});
+/* лёгкие AV1-версии видео — для браузеров, которые их умеют; остальные получают обычный mp4 */
+const AV1=new Set(['chik-06','chik-07','cifrik-07','muvik-16','muvik-19','synth-06','synth-28']);
+const AV1OK=(()=>{try{const v=document.createElement('video');return v.canPlayType('video/mp4; codecs="av01.0.08M.08"')==='probably'}catch(e){return false}})();
+const vurl=u=>{const n=u.split('/').pop().split('.')[0];return AV1OK&&AV1.has(n)?u.replace(/\.mp4(\?.*)?$/,'.av1.mp4?v=5'):u};
+const loadVid=u=>fetch(vurl(u)).then(r=>r.ok?r.blob():null).then(bl=>{if(bl)VBLOB.set(u,URL.createObjectURL(bl))}).catch(()=>{});
+const PL=(()=>{
+  const done=new Map();/* url -> promise */
+  const proj=projects.map((p,i)=>{
+    const items=[];(p.page||[]).forEach(b=>{if(b.img)items.push({u:b.img,v:0});if(b.video){items.push({u:b.poster,v:0});items.push({u:b.video,v:1})}});
+    /* сначала все картинки и постеры, потом видео */
+    items.sort((x,y)=>x.v-y.v);
+    return {i,items,n:0,subs:new Set()};
+  });
+  let order=proj.map(x=>x.i),running=0,started=false;const MAX=3;
+  const fire=pr=>pr.subs.forEach(f=>f(pr.n/Math.max(1,pr.items.length)));
+  const get=(it)=>{if(!done.has(it.u))done.set(it.u,(it.v?loadVid:loadImg)(it.u));return done.get(it.u)};
+  const nextJob=()=>{for(const i of order){const pr=proj[i];const it=pr.items.find(x=>!x.q);if(it)return [pr,it]}return null};
+  const pump=()=>{if(!started)return;while(running<MAX){const j=nextJob();if(!j)return;const [pr,it]=j;it.q=1;running++;
+    get(it).then(()=>{it.ok=1;pr.n++;fire(pr);running--;pump()})}};
+  return {
+    start(){if(started||matchMedia('(max-width:760px)').matches)return;started=true;pump()},
+    prio(i){if(!proj[i])return;order=[i,...order.filter(x=>x!==i)];pump()},
+    progress(i){const pr=proj[i];return pr.n/Math.max(1,pr.items.length)},
+    /* ждём первые k медиа проекта (по порядку на странице) */
+    first(i,k){const pr=proj[i];const pg=(projects[i].page||[]).filter(b=>b.img||b.poster).slice(0,k).map(b=>b.img||b.poster);
+      this.start();this.prio(i);return Promise.all(pg.map(u=>get({u,v:0})))},
+    on(i,f){proj[i].subs.add(f);return()=>proj[i].subs.delete(f)},
+    all(i){const pr=proj[i];if(pr.n>=pr.items.length)return Promise.resolve();this.start();this.prio(i);
+      return new Promise(r=>{const f=v=>{if(v>=1){pr.subs.delete(f);r()}};pr.subs.add(f)})}
+  };
+})();
+/* ---------- экран загрузки ---------- */
+/* если blob-ссылку не пустят — возвращаемся к обычному файлу */
+addEventListener('error',e=>{const v=e.target;if(v.tagName==='VIDEO'&&v.src.startsWith('blob:')&&v.dataset.orig){v.src=v.dataset.orig;v.load()}},true);
+(function(){
+  const ld=document.getElementById('ld'),lg=ld.querySelector('.gl');
+  scramble(lg,0);const loop=setInterval(()=>scramble(lg,0),1500);
+  const t0=performance.now();let gone=false;
+  const finish=()=>{if(gone)return;gone=true;const wait=Math.max(0,1800-(performance.now()-t0));
+    setTimeout(()=>{clearInterval(loop);ld.classList.add('out');document.documentElement.classList.remove('loading');glitchMenu(250);setTimeout(()=>ld.remove(),1000)},wait)};
+  /* ждём только главную: обложки проектов и шрифт */
+  const covers=new Set();projects.forEach(p=>p.imgs.forEach(u=>covers.add(u)));
+  document.querySelectorAll('img').forEach(im=>{const u=im.getAttribute('src');if(u)covers.add(u)});
+  const pc=ld.querySelector('.ld-pc');let dn=0;const tot=covers.size;
+  const pageLoad=new Promise(r=>document.readyState==='complete'?r():addEventListener('load',r,{once:true}));
+  Promise.all([...covers].map(u=>loadImg(u).then(()=>{dn++;pc.textContent=Math.round(dn/tot*100)+'%'})).concat([pageLoad,document.fonts?document.fonts.ready:0]))
+    .then(()=>{finish();PL.start()});
+  setTimeout(()=>{finish();PL.start()},15000);
+})();
+menuGl.forEach(el=>el.parentElement.addEventListener('mouseenter',()=>scramble(el)));
+ti.addEventListener('mouseenter',()=>scramble(ttl));
+
+/* ---------- форма карточки: трапеция со скруглёнными углами, как вектор в Figma ---------- */
+function roundedPoly(pts,r){
+  const n=pts.length;let d='';
+  for(let i=0;i<n;i++){
+    const p=pts[i],a=pts[(i-1+n)%n],b=pts[(i+1)%n];
+    const v1=[a[0]-p[0],a[1]-p[1]],v2=[b[0]-p[0],b[1]-p[1]];
+    const l1=Math.hypot(...v1),l2=Math.hypot(...v2);
+    const ang=Math.acos(Math.max(-1,Math.min(1,(v1[0]*v2[0]+v1[1]*v2[1])/(l1*l2))));
+    const t=Math.min(r/Math.tan(ang/2),l1/2,l2/2),rr=t*Math.tan(ang/2);
+    const s1=[p[0]+v1[0]/l1*t,p[1]+v1[1]/l1*t],s2=[p[0]+v2[0]/l2*t,p[1]+v2[1]/l2*t];
+    d+=(i?'L':'M')+s1[0].toFixed(2)+' '+s1[1].toFixed(2)+'A'+rr.toFixed(2)+' '+rr.toFixed(2)+' 0 0 1 '+s2[0].toFixed(2)+' '+s2[1].toFixed(2);
+  }
+  return d+'Z';
+}
+
+/* ---------- раскладка ----------
+   Наведение (Figma «анимация вылезания»): карточка N и все над ней вылезают на позиции RISEN.
+   Скролл: каждая карточка уменьшается, выпрямляется и садится первой картинкой в галерею своего проекта. */
+/* исходное положение стопки — как в макете, без подъёма */
+const HOV0=-1;
+let L={},hov=HOV0,actI=-1,cur=0,navLock=null,ticking=false;
+const shapeNow=[];
+const projEl=document.getElementById('projects');
+function layout(){
+  const vw=document.documentElement.clientWidth,vh=innerHeight,mob=vw<700;
+  const cw=mob?vw-32:Math.min(vw*FIG.cw/FIG.W,1500);
+  const ch=cw*FIG.ch/FIG.cw,k=ch/FIG.ch;
+  const off=mob?Math.max(0,(vh-FIG.H*k)*.32):Math.max(0,(vh-FIG.H*k)*.5);
+  const seg=vh*.8;
+  projEl.style.height=(vh+(N-1)*seg)+'px';
+  L={vw,cw,ch,seg,x0:(vw-cw)/2,stack:FIG.tops.map(t=>off+t*k),risen:RISEN.map(t=>off+t*k),ins:FIG.ins*k,r:FIG.r*k,range:Math.max(200,projEl.offsetTop)};
+  cards.forEach(c=>c.style.width=cw+'px');
+  update();
+}
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const lerp=(a,b,t)=>a+(b-a)*t,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+function update(){
+  const sy=scrollY,raw=clamp(sy/L.range,0,1);
+  /* все карточки летят в одно окно картинки; верхние растворяются по дороге, первая садится на место */
+  const sr=shot.getBoundingClientRect(),sF=sr.width/L.cw;
+  cards.forEach((c,i)=>{
+    let x,y,s,h,ins,r,gone;
+    if(i===0){
+      /* первая карточка уменьшается, выпрямляется и садится в окно картинки */
+      const p=ease(raw);
+      s=lerp(1,sF,p);x=lerp(L.x0,sr.left,p);y=lerp(L.stack[0],sr.top+sy,p);
+      h=lerp(L.ch,sr.height/sF,p);ins=L.ins*(1-p);r=lerp(L.r,R()/sF,p);gone=raw>=1;
+    }else{
+      /* остальные целиком уезжают вниз за экран, верхняя первой — без полупрозрачных наложений */
+      const e=ease(clamp(raw*1.7-(N-1-i)*.12,0,1));
+      s=1;x=L.x0;y=L.stack[i]+sy*0+e*(innerHeight*1.15);h=L.ch;ins=L.ins;r=L.r;gone=e>=1;
+      y+=sy*e;
+    }
+    c.style.transform=`translate3d(${x}px,${y}px,0) scale(${s})`;
+    faces[i].style.height=h+'px';
+    faces[i].style.clipPath=`path('${roundedPoly([[0,0],[L.cw,0],[L.cw-ins,h],[ins,h]],r)}')`;
+    shapeNow[i]={ins,r,s};
+    /* наведение работает только в стопке, не во время раскрытия */
+    c.style.setProperty('--up',(i<=hov&&raw<.02?(L.stack[i]-L.risen[i]):0)+'px');
+    c.style.opacity='';
+    if(!open||open.card!==c){c.style.visibility=gone?'hidden':'';c.style.display=gone&&i?'none':''}
+    c.style.pointerEvents=raw>.05&&i?'none':'';
+  });
+  /* картинка в окне включается чуть раньше, чем прячется карточка, — без пустого кадра между ними */
+  slots[0].classList.toggle('show',raw>=.97);
+  hdr.classList.toggle('solid',sy>20);
+  if(raw>=.995&&!stage.classList.contains('in')){stage.classList.add('in');scramble(ttl,0)}
+  else if(raw<.995&&stage.classList.contains('in'))stage.classList.remove('in');
+  /* какой проект на экране: каждые 80% высоты экрана — следующий */
+  const t=(sy-projEl.offsetTop)/L.seg;
+  const idx=raw<1?0:clamp(Math.round(t),0,N-1);
+  if(navLock!==null){if(idx===navLock)navLock=null;return}
+  if(idx!==cur)show(idx);
+}
+cards.forEach((c,i)=>c.addEventListener('mouseenter',()=>{hov=i;update();PL.prio(i)}));
+layer.addEventListener('mouseleave',()=>{hov=HOV0;update()});
+cards.forEach(c=>c.addEventListener('mouseleave',e=>{if(!e.relatedTarget||!layer.contains(e.relatedTarget)){hov=HOV0;update()}}));
+addEventListener('resize',layout);
+addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(()=>{ticking=false;update()})}},{passive:true});
+addEventListener('load',layout);
+document.fonts&&document.fonts.ready.then(layout);
+
+/* ---------- смена проекта: название уезжает под маску и выезжает новое с глитчем, теги через размытие, картинка раскрывается поверх ---------- */
+let zTop=1,titleAnim=null;
+function setTitle(name){
+  ttl.dataset.text=name;ttl.setAttribute('aria-label',name);
+  ttl.innerHTML=[...name].map(()=>'<span aria-hidden="true"></span>').join('');
+  gls.set(ttl,{el:ttl,w:name,sp:[...ttl.children]});
+}
+function show(i){
+  const dir=i>cur?1:-1;cur=i;
+  setActive(i);
+  /* если предыдущая смена ещё идёт — продолжаем с текущего положения, без рывка */
+  const fromT=getComputedStyle(ti).transform;
+  if(titleAnim)titleAnim.cancel();
+  titleAnim=ti.animate([{transform:fromT==='none'?'translateY(0)':fromT},{transform:`translateY(${-110*dir}%)`}],{duration:reduce?1:300,easing:'cubic-bezier(.7,0,.84,0)',fill:'forwards'});
+  titleAnim.onfinish=()=>{
+    if(cur!==i)return;
+    setTitle(projects[i].name);scramble(ttl,0);
+    titleAnim=ti.animate([{transform:`translateY(${110*dir}%)`},{transform:'translateY(0)'}],{duration:reduce?1:900,easing:'cubic-bezier(.16,1,.3,1)',fill:'forwards'});
+  };
+  const tcs=getComputedStyle(tagsEl),fromO=tcs.opacity,fromF=tcs.filter==='none'?'blur(0px)':tcs.filter;
+  tagsEl.getAnimations().forEach(a=>a.cancel());
+  tagsEl.animate([{opacity:fromO,filter:fromF},{opacity:0,filter:'blur(8px)'}],{duration:reduce?1:250,fill:'forwards'}).onfinish=()=>{
+    if(cur!==i)return;tagsEl.innerHTML=tagsHTML(i);
+    tagsEl.animate([{opacity:0,filter:'blur(8px)',transform:`translateY(${14*dir}px)`},{opacity:1,filter:'blur(0)',transform:'none'}],{duration:reduce?1:700,easing:'cubic-bezier(.22,1,.36,1)',fill:'forwards'});
+  };
+  const pcs=getComputedStyle(plq),pO=pcs.opacity,pF=pcs.filter==='none'?'blur(0px)':pcs.filter;
+  plq.getAnimations().forEach(a=>a.cancel());
+  plq.animate([{opacity:pO,filter:pF},{opacity:0,filter:'blur(8px)',transform:`translateY(${-10*dir}px)`}],{duration:reduce?1:260,fill:'forwards'}).onfinish=()=>{
+    if(cur!==i)return;plq.textContent=nb(projects[i].desc);
+    plq.animate([{opacity:0,filter:'blur(8px)',transform:`translateY(${16*dir}px)`},{opacity:1,filter:'blur(0)',transform:'none'}],{duration:reduce?1:800,delay:reduce?0:250,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'});
+  };
+  const sl=slots[i],rr=R();
+  /* старая картинка остаётся видна под новой, пока новая её не закроет */
+  sl.classList.add('cur');
+  sl.style.zIndex=++zTop;
+  sl.animate([{clipPath:dir>0?`inset(100% 0 0 0 round ${rr}px)`:`inset(0 0 100% 0 round ${rr}px)`},{clipPath:`inset(0 0 0 0 round ${rr}px)`}],{duration:reduce?1:1100,easing:'cubic-bezier(.65,0,.15,1)'}).onfinish=()=>{if(cur===i)slots.forEach(x=>{if(x!==sl)x.classList.remove('cur')})};
+  sl.firstElementChild.animate([{transform:'scale(1.15)'},{transform:'scale(1)'}],{duration:reduce?1:1500,easing:'cubic-bezier(.16,1,.3,1)'});
+}
+
+/* ---------- навигация ---------- */
+const pnav=document.getElementById('pnav'),navLinks=[...pnav.querySelectorAll('a')];
+const pill=document.getElementById('pill');
+function setActive(i){actI=i;PL.prio(i);navLinks.forEach((a,j)=>a.classList.toggle('act',j===i));const a=navLinks[i];pill.style.width=a.offsetWidth+'px';pill.style.transform=`translateY(${a.offsetTop}px)`}
+navLinks.forEach(a=>{const g=gls.get(a.querySelector('.gl'));g.sp.forEach((x,i)=>x.textContent=g.w[i])});
+navLinks.forEach((a,i)=>a.addEventListener('mouseenter',()=>{scramble(a.querySelector('.gl'));PL.prio(i)}));
+setActive(0);
+addEventListener('resize',()=>setActive(Math.max(0,actI)));
+document.fonts&&document.fonts.ready.then(()=>setActive(Math.max(0,actI)));
+navLinks.forEach((a,i)=>a.addEventListener('click',e=>{e.preventDefault();if(i===cur)return;navLock=i;show(i);scrollTo({top:projEl.offsetTop+i*L.seg+2,behavior:reduce?'auto':'smooth'});clearTimeout(a._t);a._t=setTimeout(()=>{navLock=null;update()},1600)}));
+
+/* ---------- клик: раскрытие на весь экран ---------- */
+const closeBtn=document.getElementById('close');
+let open=null;
+/* раскрытие начинается ровно с формы карточки (трапеция) или картинки, а сама картинка растёт из того же кадра — без скачка обрезки */
+function shapeOf(o){
+  const r=o.el.getBoundingClientRect();
+  if(o.card!=null){const k=shapeNow[o.card]||{ins:0,r:0,s:1};const ins=k.ins*k.s;
+    return {r,path:roundedPoly([[r.left,r.top],[r.right,r.top],[r.right-ins,r.bottom],[r.left+ins,r.bottom]],k.r*k.s)}}
+  return {r,path:roundedPoly([[r.left,r.top],[r.right,r.top],[r.right,r.bottom],[r.left,r.bottom]],R())};
+}
+function endBox(img){
+  const W=innerWidth,H=innerHeight,a=(img.naturalWidth||16)/(img.naturalHeight||9);
+  if(W/H<1){const h=W/a;return {left:0,top:(H-h)/2,width:W,height:h}}
+  return {left:0,top:0,width:W,height:H};
+}
+const box=b=>({left:b.left+'px',top:b.top+'px',width:b.width+'px',height:b.height+'px'});
+const fullPath=()=>roundedPoly([[0,0],[innerWidth,0],[innerWidth,innerHeight],[0,innerHeight]],.01);
+const EZ='cubic-bezier(.76,0,.24,1)';
+function openFrom(o,src,alt){
+  if(open)return;
+  const sh=shapeOf(o);
+  const el=document.createElement('div');el.className='full';
+  el.innerHTML=`<img src="${src}" alt="${esc(alt)}">`;
+  const img=el.firstElementChild;
+  Object.assign(img.style,box(sh.r));
+  document.body.appendChild(el);
+  const d=reduce?1:900;
+  el.animate([{clipPath:`path('${sh.path}')`},{clipPath:`path('${fullPath()}')`}],{duration:d,easing:EZ,fill:'forwards'});
+  const a=img.animate([box(sh.r),box(endBox(img))],{duration:d,easing:EZ,fill:'forwards'});
+  o.el.style.visibility='hidden';
+  open={el,img,o,card:o.card!=null?cards[o.card]:null};
+  document.documentElement.style.overflow='hidden';
+  a.onfinish=()=>{el.style.setProperty('--sh',1);hdr.classList.add('inv');glitchMenu(0);closeBtn.classList.add('on');closeBtn.focus({preventScroll:true})};
+  el.addEventListener('click',closeFull);
+}
+function closeFull(){
+  if(!open||open.closing)return;
+  open.closing=true;
+  const {el,img,o}=open;
+  const sh=shapeOf(o);
+  hdr.classList.remove('inv');glitchMenu(0);closeBtn.classList.remove('on');el.style.setProperty('--sh',0);
+  const d=reduce?1:750;
+  el.getAnimations().forEach(x=>x.cancel());img.getAnimations().forEach(x=>x.cancel());
+  el.animate([{clipPath:`path('${fullPath()}')`},{clipPath:`path('${sh.path}')`}],{duration:d,easing:EZ,fill:'forwards'});
+  const a=img.animate([box(endBox(img)),box(sh.r)],{duration:d,easing:EZ,fill:'forwards'});
+  a.onfinish=()=>{o.el.style.visibility='';el.remove();document.documentElement.style.overflow='';o.el.focus&&o.el.focus({preventScroll:true});open=null;update()};
+}
+cards.forEach((c,i)=>{
+  const go=()=>projects[i].page?openWithLoad({el:faces[i],card:i},i):openFrom({el:faces[i],card:i},projects[i].imgs[0],projects[i].name);
+  c.addEventListener('click',go);
+  c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
+});
+slots.forEach((sl,i)=>sl.addEventListener('click',()=>projects[i].page?openWithLoad({el:sl},i):openFrom({el:sl},projects[i].imgs[0],projects[i].name)));
+/* кнопка «наверх» в конце главной */
+const initGl=g=>{if(gls.has(g))return;g.setAttribute('aria-label',g.dataset.text);g.innerHTML=[...g.dataset.text].map(()=>'<span aria-hidden="true"></span>').join('');gls.set(g,{el:g,w:g.dataset.text,sp:[...g.children]})};
+const glStatic=g=>{initGl(g);const st=gls.get(g);st.sp.forEach((sp,i)=>sp.textContent=st.w[i])};
+const closeGl=document.querySelector('#close .gl');glStatic(closeGl);
+document.getElementById('close').addEventListener('mouseenter',()=>scramble(closeGl));
+document.addEventListener('mouseover',e=>{const b=e.target.closest&&e.target.closest('.pp-cta');if(!b||b.contains(e.relatedTarget))return;const g=b.querySelector('.gl');if(g){glStatic(g);scramble(g)}});
+const totop=document.getElementById('totop');initGl(totop.querySelector('.gl'));scramble(totop.querySelector('.gl'),0);
+/* заглушка на телефоне: имя с глитчем */
+const MOB=matchMedia('(max-width:760px)');
+{const g=document.querySelector('#mstub .gl');initGl(g);scramble(g,0);setInterval(()=>{if(MOB.matches)scramble(g,0)},1600)}
+totop.addEventListener('click',()=>scrollTo({top:0,behavior:reduce?'auto':'smooth'}));
+totop.addEventListener('mouseenter',()=>scramble(totop.querySelector('.gl')));
+/* ---------- поп-ап контактов ---------- */
+const ct=document.getElementById('ct');let ctOpen=false;
+{const g=ct.querySelector('.gl');initGl(g);scramble(g,0)}
+function openCT(){if(ctOpen)return;ctOpen=true;ct.classList.add('on');ct.setAttribute('aria-hidden','false');scramble(ct.querySelector('.gl'),150);setTimeout(()=>ct.querySelector('.ct-x').focus({preventScroll:true}),50)}
+function closeCT(){if(!ctOpen)return;ctOpen=false;ct.classList.remove('on');ct.setAttribute('aria-hidden','true');hdr.querySelector('.cta').focus({preventScroll:true})}
+hdr.querySelector('.cta').addEventListener('click',e=>{e.preventDefault();ctOpen?closeCT():openCT()});
+ct.addEventListener('click',e=>{if(e.target===ct||e.target.closest('.ct-x'))closeCT()});
+ct.querySelectorAll('.ct-cp').forEach(btn=>btn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();
+  const v=btn.dataset.copy,done=()=>{const c=document.getElementById('ctCopy');c.classList.add('on');btn.classList.add('ok');clearTimeout(btn._t);btn._t=setTimeout(()=>{c.classList.remove('on');btn.classList.remove('ok')},1600)};
+  const fb=()=>{const t=document.createElement('textarea');t.value=v;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();try{document.execCommand('copy');done()}catch(_){}t.remove()};
+  try{navigator.clipboard.writeText(v).then(done,fb)}catch(_){fb()}}));
+typo(document.getElementById('cv'));
+/* ---------- резюме ---------- */
+const cvEl=document.getElementById('cv');let cvOpen=false,cvIO=null;
+cvEl.querySelectorAll('.gl[data-text]').forEach(g=>{if(!gls.has(g)){g.setAttribute('aria-label',g.dataset.text);g.innerHTML=[...g.dataset.text].map(()=>'<span aria-hidden="true"></span>').join('');gls.set(g,{el:g,w:g.dataset.text,sp:[...g.children]})}});
+function openCV(){
+  if(cvOpen)return;if(proj){closeProject();setTimeout(openCV,950);return}
+  cvOpen=true;cvEl.scrollTop=0;cvEl.setAttribute('aria-hidden','false');cvEl.classList.add('on');
+  document.documentElement.classList.add('loading');hdr.classList.remove('inv','dk');hdr.classList.add('solid');
+  glitchMenu(0);
+  cvIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');const g=e.target.querySelector('h2 .gl');if(g)scramble(g,250);cvIO.unobserve(e.target)}}),{root:cvEl,threshold:.12});
+  cvEl.querySelectorAll('.rv').forEach(el=>{el.classList.remove('in');cvIO.observe(el)});
+  history.replaceState(null,'','#cv');
+}
+function closeCV(after){
+  if(!cvOpen)return;cvOpen=false;cvIO&&cvIO.disconnect();
+  cvEl.classList.remove('on');cvEl.setAttribute('aria-hidden','true');
+  document.documentElement.classList.remove('loading');closeBtn.classList.remove('on','dark');
+  hdr.classList.toggle('solid',scrollY>20);glitchMenu(0);
+  history.replaceState(null,'',location.pathname+location.search);
+  if(after)setTimeout(after,500);
+}
+hdr.querySelector('.about').addEventListener('click',e=>{e.preventDefault();cvOpen?closeCV():openCV()});
+if(location.hash==='#cv')setTimeout(openCV,2000);
+closeBtn.addEventListener('click',()=>cvOpen?closeCV():proj?closeProject():closeFull());
+addEventListener('keydown',e=>{if(e.key==='Escape'){ctOpen?closeCT():cvOpen?closeCV():proj?closeProject():closeFull()}});
+
+/* ---------- страница проекта ---------- */
+let proj=null;
+function pageHTML(p){
+  const cls=b=>'pp-m rv2'+(b.strip?' pp-s':'');
+  const items=p.page.map(b=>b.text?`<p class="pp-t rv2">${esc(b.text)}</p>`
+    :b.prompt?`<details class="pp-pr rv2"><summary>${esc(b.prompt.split('\n')[0])}</summary><p>${esc(b.prompt.split('\n').slice(1).join('\n'))}</p></details>`
+    :b.link?`<a class="pp-cta pp-in rv2" href="${esc(b.link)}" target="_blank" rel="noopener"><span class="gl" data-text="${esc(b.label)}">${esc(b.label)}</span> ${ARROW}</a>`
+    :b.video?`<video class="${cls(b)}" style="--c:${b.c||'transparent'}" src="${VBLOB.get(b.video)||vurl(b.video)}" data-orig="${b.video}" poster="${b.poster}" width="${b.w}" height="${b.h}" muted loop playsinline preload="none" aria-label="${esc(p.name)}"></video>`
+    :`<img class="${cls(b)} fd" style="--c:${b.c||'transparent'}" src="${b.img}" width="${b.w}" height="${b.h}" alt="${esc(p.name)}" decoding="async" onload="if(this._t&&performance.now()-this._t>60)this.classList.add('late')">`).join('');
+  const tg=(p.pageTags||p.tags).map(t=>`<span class="tag">${esc(t)}</span>`).join('');
+  return `<div class="pp-hero"><img src="${p.imgs[0]}" alt="${esc(p.name)}"></div>
+  <div class="pp-body">
+    <div class="pp-info rv2"><h1 class="pp-title"><span class="gl" data-text="${esc(p.name)}" aria-label="${esc(p.name)}"></span></h1><div class="tags pp-tags">${tg}</div><p class="pp-lead">${esc(p.desc)}</p></div>
+    <div class="pp-list">${items}</div>
+    ${p.link?`<a class="pp-cta rv2" href="${esc(p.link.href)}" target="_blank" rel="noopener"><span class="gl" data-text="${esc(p.link.label)}">${esc(p.link.label)}</span> ${ARROW}</a>`:''}
+    ${p.credits?`<p class="pp-cred pp-cred-end rv2">${esc(p.credits)}</p>`:''}
+  </div>`;
+}
+/* экран загрузки перед проектом — если он ещё не успел догрузиться в фоне */
+let ldBusy=false;
+function openWithLoad(o,i){
+  if(open||proj||ldBusy)return;
+  if(PL.progress(i)>=1){openProject(o,i);return}
+  ldBusy=true;const p=projects[i];
+  const L=document.createElement('div');L.className='ld pl'+(p.theme==='light'?'':' dark');
+  L.innerHTML=`<span class="gl" aria-label="${esc(p.name)}"></span><p>идёт загрузка<i>.</i><i>.</i><i>.</i> <span class="ld-pc">0%</span></p>`;
+  const g=L.querySelector('.gl');g.innerHTML=[...p.name].map(()=>'<span aria-hidden="true"></span>').join('');gls.set(g,{el:g,w:p.name,sp:[...g.children]});
+  document.body.appendChild(L);document.documentElement.classList.add('loading');
+  requestAnimationFrame(()=>L.classList.add('on'));
+  scramble(g,0);const loop=setInterval(()=>scramble(g,0),1500);
+  const pc=L.querySelector('.ld-pc');const upd=v=>pc.textContent=Math.round(v*100)+'%';upd(PL.progress(i));const un=PL.on(i,upd);
+  const t0=performance.now();
+  Promise.race([PL.all(i),new Promise(r=>setTimeout(r,120000))]).then(()=>{
+    un();upd(1);setTimeout(()=>{clearInterval(loop);document.documentElement.classList.remove('loading');
+      openProject(o,i);L.classList.add('out');setTimeout(()=>{L.remove();ldBusy=false},1000)},Math.max(250,1200-(performance.now()-t0)));
+  });
+}
+function openProject(o,i){
+  if(open||proj)return;
+  const p=projects[i],sh=shapeOf(o);
+  const pp=document.createElement('div');pp.className='pp'+(p.theme==='light'?' light':'')+(p.sharp?' sharp':'');pp.setAttribute('role','dialog');pp.setAttribute('aria-label',p.name);
+  pp.innerHTML=pageHTML(p);typo(pp);
+  pp.querySelectorAll('img.fd').forEach(im=>im._t=performance.now());
+  const img=pp.querySelector('.pp-hero img');
+  Object.assign(img.style,box(sh.r));
+  pp.style.overflowY='hidden';
+  document.body.appendChild(pp);
+  const tg=pp.querySelector('.gl');tg.innerHTML=[...p.name].map(()=>'<span aria-hidden="true"></span>').join('');gls.set(tg,{el:tg,w:p.name,sp:[...tg.children]});
+  const d=reduce?1:900;
+  pp.animate([{clipPath:`path('${sh.path}')`},{clipPath:`path('${fullPath()}')`}],{duration:d,easing:EZ,fill:'forwards'});
+  const a=img.animate([box(sh.r),box({left:0,top:0,width:innerWidth,height:innerHeight})],{duration:d,easing:EZ,fill:'forwards'});
+  o.el.style.visibility='hidden';
+  document.documentElement.style.overflow='hidden';
+  proj={pp,img,o};
+  a.onfinish=()=>{
+    pp.getAnimations().forEach(x=>{x.commitStyles&&x.commitStyles();x.cancel()});pp.style.clipPath='none';
+    img.getAnimations().forEach(x=>x.cancel());Object.assign(img.style,{left:0,top:0,width:'100%',height:'100%'});
+    pp.style.overflowY='auto';hdr.classList.add('inv');hdr.classList.remove('solid');glitchMenu(0);closeBtn.classList.add('on');
+    /* появление блоков и запуск видео, когда они на экране */
+    const io=new IntersectionObserver(es=>es.forEach(e=>{
+      if(e.isIntersecting){e.target.classList.add('in');if(e.target.classList.contains('pp-info'))scramble(tg,0)}
+    }),{root:pp,rootMargin:'0px 0px -8% 0px'});
+    pp.querySelectorAll('.rv2').forEach(x=>io.observe(x));
+    const vo=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){v.play().catch(()=>{})}else v.pause()}),{root:pp,threshold:.15});
+    /* видео начинают грузиться заранее, за полтора экрана до появления */
+    const pre=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const v=e.target;v.preload='auto';v.load();pre.unobserve(v)}}),{root:pp,rootMargin:'150% 0px 150% 0px'});
+    pp.querySelectorAll('video').forEach(v=>pre.observe(v));
+    pp.querySelectorAll('video').forEach(v=>vo.observe(v));
+    proj.io=io;proj.vo=vo;
+    /* шапка: белая поверх первого экрана, обычная с белой плашкой ниже */
+    pp.addEventListener('scroll',()=>{const onHero=pp.scrollTop<innerHeight-70;const lt=pp.classList.contains('light');hdr.classList.toggle('inv',onHero||!lt);hdr.classList.toggle('dk',!onHero&&!lt);hdr.classList.toggle('solid',!onHero&&lt);closeBtn.classList.toggle('dark',!onHero&&lt)},{passive:true});
+    pp.querySelectorAll('.pp-m').forEach((m,k)=>m.addEventListener('click',()=>{}));
+  };
+}
+function closeProject(){
+  if(!proj||proj.closing)return;proj.closing=true;
+  const {pp,img,o}=proj;
+  proj.io&&proj.io.disconnect();proj.vo&&proj.vo.disconnect();pp.querySelectorAll('video').forEach(v=>v.pause());
+  const go=()=>{
+    const sh=shapeOf(o);
+    hdr.classList.remove('inv','dk');closeBtn.classList.remove('on','dark');glitchMenu(0);
+    pp.style.overflowY='hidden';
+    const d=reduce?1:750;
+    pp.animate([{clipPath:`path('${fullPath()}')`},{clipPath:`path('${sh.path}')`}],{duration:d,easing:EZ,fill:'forwards'});
+    img.animate([box({left:0,top:0,width:innerWidth,height:innerHeight}),box(sh.r)],{duration:d,easing:EZ,fill:'forwards'}).onfinish=()=>{
+      o.el.style.visibility='';pp.remove();document.documentElement.style.overflow='';proj=null;update();
+    };
+  };
+  if(pp.scrollTop>4){pp.scrollTo({top:0,behavior:reduce?'auto':'smooth'});const w=()=>{if(pp.scrollTop<=4)go();else requestAnimationFrame(w)};setTimeout(()=>{if(proj&&proj.closing&&pp.isConnected&&!pp.getAnimations().length)go()},900);requestAnimationFrame(w)}
+  else go();
+}
+/* клик по имени — наверх главной (если открыт проект, сначала закрываем его) */
+hdr.querySelector('.logo').addEventListener('click',e=>{e.preventDefault();
+  const up=()=>scrollTo({top:0,behavior:reduce?'auto':'smooth'});
+  if(cvOpen)closeCV(up);else if(proj){closeProject();setTimeout(up,950)}else up();
+  history.replaceState(null,'',location.pathname+location.search)});
+
+layout();
+}
+</script>
+</body>
+</html>
