@@ -486,7 +486,12 @@ const loadImg=u=>new Promise(r=>{const im=new Image();im.onload=()=>{(im.decode?
 const AV1=new Set(['chik-06','chik-07','cifrik-07','muvik-16','muvik-19','synth-06','synth-28']);
 const AV1OK=(()=>{try{const v=document.createElement('video');return v.canPlayType('video/mp4; codecs="av01.0.08M.08"')==='probably'}catch(e){return false}})();
 const vurl=u=>{const n=u.split('/').pop().split('.')[0];return AV1OK&&AV1.has(n)?u.replace(/\.mp4(\?.*)?$/,'.av1.mp4?v=5'):u};
-const loadVid=u=>fetch(vurl(u)).then(r=>r.ok?r.blob():null).then(bl=>{if(bl)VBLOB.set(u,URL.createObjectURL(bl))}).catch(()=>{});
+/* большие видео на GitHub лежат частями — склеиваем их в браузере */
+const SPLIT={'muvik-12.mp4':4,'muvik-19.mp4':3,'muvik-19.av1.mp4':2,'synth-28.mp4':3,'synth-28.av1.mp4':2};
+const getBlob=url=>{const b=url.split('?')[0],n=SPLIT[b.split('/').pop()];
+  if(!n)return fetch(url).then(r=>r.ok?r.blob():null);
+  return Promise.all([...Array(n)].map((_,i)=>fetch(b+'.p'+i).then(r=>{if(!r.ok)throw 0;return r.blob()}))).then(ps=>new Blob(ps,{type:'video/mp4'}))};
+const loadVid=u=>getBlob(vurl(u)).then(bl=>{if(bl)VBLOB.set(u,URL.createObjectURL(bl))}).catch(()=>{});
 const PL=(()=>{
   const done=new Map();/* url -> promise */
   const proj=projects.map((p,i)=>{
